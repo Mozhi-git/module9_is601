@@ -54,10 +54,19 @@ class CalculationRead(BaseModel):
 
 
 class UserLogin(BaseModel):
-    username: str
+    username: str | None = None
+    email: EmailStr | None = None
     password: str
+
+    @model_validator(mode="after")
+    def validate_login_identifier(self):
+        if not self.username and not self.email:
+            raise ValueError("Username or email is required")
+        return self
 
 
 class UserLoginResponse(BaseModel):
     message: str
+    access_token: str
+    token_type: str
     user: UserRead

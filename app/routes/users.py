@@ -11,7 +11,7 @@ from app.schemas import (
     UserLogin,
     UserLoginResponse,
 )
-from app.security import hash_password, verify_password
+from app.security import create_access_token, hash_password, verify_password
 
 
 router = APIRouter(prefix="/users", tags=["Users"])
@@ -60,9 +60,14 @@ def register_user(data: UserCreate, db: Session = Depends(get_db)):
 
 @router.post("/login", response_model=UserLoginResponse)
 def login_user(data: UserLogin, db: Session = Depends(get_db)):
-    user = db.scalar(
-        select(User).where(User.username == data.username)
-    )
+    if data.email:
+        user = db.scalar(
+            select(User).where(User.email == data.email)
+        )
+    else:
+        user = db.scalar(
+            select(User).where(User.username == data.username)
+        )
 
     if user is None or not verify_password(
         data.password, user.password_hash
@@ -72,7 +77,11 @@ def login_user(data: UserLogin, db: Session = Depends(get_db)):
             detail="Invalid username or password",
         )
 
+    access_token = create_access_token(str(user.id))
+
     return {
         "message": "Login successful",
+        "access_token": access_token,
+        "token_type": "bearer",
         "user": user,
     }

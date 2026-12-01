@@ -5,6 +5,7 @@ from app.routes.users import router as users_router
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 from fastapi.templating import Jinja2Templates
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator  # Use @validator for Pydantic 1.x
 from fastapi.exceptions import RequestValidationError
 from app.operations import add, subtract, multiply, divide  # Ensure correct import path
@@ -16,6 +17,8 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 app = FastAPI()
+
+app.mount("/static", StaticFiles(directory="static"), name="static")
 
 app.include_router(users_router)
 app.include_router(calculations_router)
@@ -67,6 +70,16 @@ async def read_root(request: Request):
     Serve the index.html template.
     """
     return templates.TemplateResponse(request, "index.html")
+
+
+@app.get("/register")
+async def register_page(request: Request):
+    return templates.TemplateResponse(request, "register.html")
+
+
+@app.get("/login")
+async def login_page(request: Request):
+    return templates.TemplateResponse(request, "login.html")
 
 @app.post("/add", response_model=OperationResponse, responses={400: {"model": ErrorResponse}})
 async def add_route(operation: OperationRequest):
