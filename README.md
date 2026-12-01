@@ -396,3 +396,176 @@ docker pull mozhdeh83/module10-calculator:module12-routes
 - Docker image built successfully.
 - Trivy security scan passed.
 - Module 12 Docker image published successfully to Docker Hub.
+
+## Module 13: JWT Authentication, Front-End, and Playwright E2E Testing
+
+### Overview
+
+In Module 13, I extended the FastAPI application with JWT-based authentication, browser-based registration and login pages, client-side validation, Playwright end-to-end testing, and an updated CI/CD pipeline.
+
+### JWT Authentication
+
+The application supports secure user registration and login.
+
+- `POST /users/register` creates a new user and stores the password using Argon2 hashing.
+- `POST /users/login` authenticates a user using either email or username and password.
+- Successful login returns a JWT access token.
+- Invalid credentials return `401 Unauthorized`.
+- JWT tokens expire after 30 minutes.
+- The JWT secret key is stored in an environment variable and is not committed to GitHub.
+
+### Front-End Pages
+
+The application includes two browser pages:
+
+```text
+http://127.0.0.1:8000/register
+http://127.0.0.1:8000/login
+```
+
+The registration page includes:
+
+- Username
+- Email
+- Password
+- Confirm password
+- Client-side password validation
+
+The login page includes:
+
+- Email
+- Password
+- Client-side validation
+
+After successful login, the JWT access token is stored in browser `localStorage`.
+
+### Running the Front End Locally
+
+Activate the virtual environment:
+
+```bash
+source .venv/bin/activate
+```
+
+Load the environment variables:
+
+```bash
+set -a
+source .env
+set +a
+```
+
+Make sure PostgreSQL is running:
+
+```bash
+docker compose start db
+```
+
+Start the FastAPI application:
+
+```bash
+uvicorn main:app --reload
+```
+
+Open the registration page:
+
+```text
+http://127.0.0.1:8000/register
+```
+
+Open the login page:
+
+```text
+http://127.0.0.1:8000/login
+```
+
+### Playwright E2E Tests
+
+Module 13 includes Playwright tests for both positive and negative authentication scenarios.
+
+The tests verify:
+
+1. Successful registration with valid information.
+2. Successful login with valid credentials.
+3. Registration with a short password.
+4. Login with an incorrect password.
+5. JWT storage in browser `localStorage`.
+
+To run the Module 13 Playwright tests:
+
+```bash
+set -a
+source .env
+set +a
+pytest tests/e2e/test_module13_auth.py -q -s
+```
+
+Local Module 13 Playwright result:
+
+```text
+4 passed
+```
+
+To run the complete test suite using the PostgreSQL test database:
+
+```bash
+DATABASE_URL="${DATABASE_URL%/*}/module10_test_db" pytest -q
+```
+
+Full local test result:
+
+```text
+77 passed
+```
+
+Overall application code coverage during the full local test run was 92%.
+
+### GitHub Actions CI/CD
+
+The Module 13 GitHub Actions workflow automatically:
+
+1. Starts a PostgreSQL 16 test database.
+2. Installs Python dependencies.
+3. Installs Chromium for Playwright.
+4. Creates the PostgreSQL test tables.
+5. Runs unit and integration tests.
+6. Runs Playwright E2E tests.
+7. Builds the Docker image.
+8. Scans the image using Trivy.
+9. Logs in to Docker Hub.
+10. Pushes the Docker image to Docker Hub after all previous steps pass.
+
+The Module 13 CI/CD workflow completed successfully.
+
+### Docker Hub
+
+Docker Hub repository:
+
+```text
+https://hub.docker.com/r/mozhdeh83/module10-calculator
+```
+
+Module 13 Docker image tag:
+
+```text
+module13-auth
+```
+
+Pull the Module 13 image:
+
+```bash
+docker pull mozhdeh83/module10-calculator:module13-auth
+```
+
+### Module 13 Results
+
+- JWT authentication implemented successfully.
+- Registration and login pages created.
+- Client-side validation implemented.
+- JWT token stored successfully in browser `localStorage`.
+- Four required Module 13 Playwright E2E tests passed.
+- Full local test suite passed with 77 tests.
+- Overall local code coverage reached 92%.
+- GitHub Actions CI/CD completed successfully.
+- Docker image built and passed the Trivy security scan.
+- Module 13 Docker image was successfully pushed to Docker Hub.
