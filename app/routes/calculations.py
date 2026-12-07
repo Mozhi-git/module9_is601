@@ -4,7 +4,8 @@ from sqlalchemy.orm import Session
 
 from app.dependencies import get_db
 from app.models import Calculation, User
-from app.schemas import CalculationCreate, CalculationRead
+from app.schemas import CalculationRead, CalculationRequest
+from app.security import get_current_user
 from app.operations.factory import CalculationFactory
 
 
@@ -15,9 +16,14 @@ router = APIRouter(
 
 
 @router.get("", response_model=list[CalculationRead])
-def browse_calculations(db: Session = Depends(get_db)):
+def browse_calculations(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
     calculations = db.scalars(
-        select(Calculation).order_by(Calculation.id)
+        select(Calculation)
+        .where(Calculation.user_id == current_user.id)
+        .order_by(Calculation.id)
     ).all()
 
     return calculations
@@ -27,8 +33,14 @@ def browse_calculations(db: Session = Depends(get_db)):
 def read_calculation(
     calculation_id: int,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
-    calculation = db.get(Calculation, calculation_id)
+    calculation = db.scalar(
+        select(Calculation).where(
+            Calculation.id == calculation_id,
+            Calculation.user_id == current_user.id,
+        )
+    )
 
     if calculation is None:
         raise HTTPException(
@@ -41,17 +53,10 @@ def read_calculation(
 
 @router.post("", response_model=CalculationRead, status_code=201)
 def add_calculation(
-    data: CalculationCreate,
+    data: CalculationRequest,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
-    user = db.get(User, data.user_id)
-
-    if user is None:
-        raise HTTPException(
-            status_code=404,
-            detail="User not found",
-        )
-
     operation = CalculationFactory.create(data.type)
     result = operation(data.a, data.b)
 
@@ -60,7 +65,7 @@ def add_calculation(
         b=data.b,
         type=data.type,
         result=result,
-        user_id=data.user_id,
+        user_id=current_user.id,
     )
 
     db.add(calculation)
@@ -73,23 +78,21 @@ def add_calculation(
 @router.put("/{calculation_id}", response_model=CalculationRead)
 def edit_calculation(
     calculation_id: int,
-    data: CalculationCreate,
+    data: CalculationRequest,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
-    calculation = db.get(Calculation, calculation_id)
+    calculation = db.scalar(
+        select(Calculation).where(
+            Calculation.id == calculation_id,
+            Calculation.user_id == current_user.id,
+        )
+    )
 
     if calculation is None:
         raise HTTPException(
             status_code=404,
             detail="Calculation not found",
-        )
-
-    user = db.get(User, data.user_id)
-
-    if user is None:
-        raise HTTPException(
-            status_code=404,
-            detail="User not found",
         )
 
     operation = CalculationFactory.create(data.type)
@@ -99,7 +102,6 @@ def edit_calculation(
     calculation.b = data.b
     calculation.type = data.type
     calculation.result = result
-    calculation.user_id = data.user_id
 
     db.commit()
     db.refresh(calculation)
@@ -111,8 +113,14 @@ def edit_calculation(
 def delete_calculation(
     calculation_id: int,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
-    calculation = db.get(Calculation, calculation_id)
+    calculation = db.scalar(
+        select(Calculation).where(
+            Calculation.id == calculation_id,
+            Calculation.user_id == current_user.id,
+        )
+    )
 
     if calculation is None:
         raise HTTPException(
