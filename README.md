@@ -569,3 +569,111 @@ docker pull mozhdeh83/module10-calculator:module13-auth
 - GitHub Actions CI/CD completed successfully.
 - Docker image built and passed the Trivy security scan.
 - Module 13 Docker image was successfully pushed to Docker Hub.
+
+---
+
+## Module 14: Secure Calculation BREAD, Front-End, and Playwright Testing
+
+### Overview
+
+In Module 14, I completed the calculation BREAD functionality with JWT authentication and user ownership protection. I also created a browser interface for managing calculations and added Playwright end-to-end tests.
+
+### Secure Calculation BREAD
+
+All calculation routes require a valid JWT token.
+
+The application supports:
+
+- `GET /calculations` - Browse only the logged-in user's calculations.
+- `GET /calculations/{calculation_id}` - Read one calculation owned by the logged-in user.
+- `POST /calculations` - Add a new calculation for the logged-in user.
+- `PUT /calculations/{calculation_id}` - Edit an existing calculation owned by the logged-in user.
+- `DELETE /calculations/{calculation_id}` - Delete a calculation owned by the logged-in user.
+
+Users cannot read, edit, or delete calculations that belong to another user.
+
+### Calculation Front End
+
+After successful login, the user is redirected to:
+
+`http://127.0.0.1:8000/calculations-page`
+
+The calculation page supports:
+
+- Add calculations.
+- Browse saved calculations.
+- View calculation details.
+- Edit calculations.
+- Delete calculations.
+- Numeric input validation.
+- Division-by-zero validation.
+- Logout.
+
+The browser sends the JWT access token in the Authorization header when calling protected calculation endpoints.
+
+### Testing
+
+Module 14 includes Playwright tests for positive and negative scenarios.
+
+The tests verify:
+
+1. Complete Add, Browse, Read, Edit, and Delete workflow.
+2. Division-by-zero validation.
+3. Unauthorized access to the calculation page.
+4. Invalid JWT token handling.
+
+Module 14 Playwright result:
+
+`4 passed`
+
+Complete local test suite result:
+
+`83 passed`
+
+Overall application code coverage:
+
+`93%`
+
+Calculation routes reached:
+
+`100% coverage`
+
+### GitHub Actions CI/CD
+
+The Module 14 branch is configured so GitHub Actions:
+
+1. Starts PostgreSQL 16.
+2. Installs Python dependencies.
+3. Installs Chromium for Playwright.
+4. Creates PostgreSQL test tables.
+5. Runs unit and integration tests.
+6. Runs Playwright E2E tests.
+7. Builds the Docker image.
+8. Scans the Docker image with Trivy.
+9. Logs in to Docker Hub.
+10. Pushes the Docker image after successful checks.
+
+### Docker Hub
+
+Repository:
+
+`mozhdeh83/module10-calculator`
+
+Module 14 image tag:
+
+`module14-bread`
+
+Pull command:
+
+`docker pull mozhdeh83/module10-calculator:module14-bread`
+
+### Module 14 Results
+
+- Secure JWT-protected calculation BREAD functionality completed.
+- Calculation ownership protection implemented.
+- Browser-based Add, Browse, Read, Edit, and Delete functionality completed.
+- Client-side validation completed.
+- Four Module 14 Playwright E2E tests passed.
+- Full local test suite passed with 83 tests.
+- Overall local application coverage reached 93%.
+- Calculation routes reached 100% coverage.
