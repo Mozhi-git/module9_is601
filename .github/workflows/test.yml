@@ -8,6 +8,7 @@ on:
       - module11-calculations
       - module12-routes
       - module13-auth
+      - module14-bread
 
   pull_request:
     branches:
@@ -16,6 +17,7 @@ on:
       - module11-calculations
       - module12-routes
       - module13-auth
+      - module14-bread
 
 jobs:
   test:
