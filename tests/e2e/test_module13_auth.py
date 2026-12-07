@@ -58,9 +58,7 @@ def test_valid_login(page, fastapi_server):
     page.fill("#password", user["password"])
     page.click('button[type="submit"]')
 
-    expect(page.locator("#message")).to_have_text(
-        "Login successful!"
-    )
+    page.wait_for_url("**/calculations-page")
 
     token = page.evaluate(
         "localStorage.getItem('access_token')"

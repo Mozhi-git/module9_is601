@@ -81,6 +81,14 @@ async def register_page(request: Request):
 async def login_page(request: Request):
     return templates.TemplateResponse(request, "login.html")
 
+@app.get("/calculations-page")
+async def calculations_page(request: Request):
+    return templates.TemplateResponse(
+        request,
+        "calculations.html",
+    )
+
+
 @app.post("/add", response_model=OperationResponse, responses={400: {"model": ErrorResponse}})
 async def add_route(operation: OperationRequest):
     """

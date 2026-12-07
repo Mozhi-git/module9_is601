@@ -41,6 +41,7 @@ form.addEventListener("submit", async (event) => {
             );
 
             message.textContent = "Login successful!";
+            window.location.href = "/calculations-page";
         } else {
             message.textContent =
                 data.error || data.detail || "Invalid credentials.";
